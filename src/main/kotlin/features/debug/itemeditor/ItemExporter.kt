@@ -129,6 +129,7 @@ object ItemExporter {
 			val recipes = ((mutableJson["recipes"] as JsonArray?) ?: listOf()).toMutableList()
 			recipes.add(recipe)
 			mutableJson["recipes"] = JsonArray(recipes)
+			mutableJson.remove("recipe")
 			JsonObject(mutableJson)
 		}
 	}
