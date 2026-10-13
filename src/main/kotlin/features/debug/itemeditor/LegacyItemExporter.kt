@@ -96,7 +96,7 @@ class LegacyItemExporter private constructor(var itemStack: MutableItemTemplate)
 		deleteLineUntilNextSpace { it.startsWith("Progress to Level ") }
 		deleteLineUntilNextSpace { it.startsWith("MAX LEVEL") }
 		deleteLineUntilNextSpace { it.startsWith("Click to view recipe!") }
-		deleteLineUntilNextSpace { it.equals("Ability: (Pickobulus|Mining Speed Boost|Maniac Miner|Tunnel Vision|Sheer Force|Gemstone Infusion)  ".toRegex()) }
+		deleteLineUntilNextSpace { it.contains("^Ability: (Pickobulus|Mining Speed Boost|Maniac Miner|Tunnel Vision|Sheer Force|Gemstone Infusion)\\b".toRegex()) }
 		collapseWhitespaces()
 
 		name = name.transformEachRecursively {
@@ -128,9 +128,12 @@ class LegacyItemExporter private constructor(var itemStack: MutableItemTemplate)
 	}
 
 	fun collapseWhitespaces() {
-		lore = (listOf(null as Component?) + lore).zipWithNext()
-			.filter { !it.first?.unformattedString.isNullOrBlank() || !it.second?.unformattedString.isNullOrBlank() }
-			.map { it.second!! }
+		val old = lore
+		lore = old.filterIndexed { index, line ->
+			index == 0
+				|| !line.unformattedString.isBlank()
+				|| !old[index - 1].unformattedString.isBlank()
+		}
 	}
 
 	fun deleteLineUntilNextSpace(search: (String) -> Boolean) {
