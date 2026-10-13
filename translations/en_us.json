@@ -314,6 +314,8 @@
 	"firmament.config.power-user.dont-highlight-semicolon-items.description": "Removes the highlight from items that contain a semicolon e.g Pets or Enchanted Books.",
 	"firmament.config.power-user.entity-data": "Show Entity Data",
 	"firmament.config.power-user.entity-data.description": "Print out information about the entity under your cross-hair.",
+	"firmament.config.power-user.export-enchantment-data": "Copy Enchantment Repo Lore",
+	"firmament.config.power-user.export-enchantment-data.description": "Copies repo-style enchantment lore JSON from the hovered item, excluding Requirements",
 	"firmament.config.power-user.export-item-stack": "Export Item Stack",
 	"firmament.config.power-user.export-item-stack.description": "Exports the hovered item to the repo data folder",
 	"firmament.config.power-user.export-npc-location": "Export NPC Location",
