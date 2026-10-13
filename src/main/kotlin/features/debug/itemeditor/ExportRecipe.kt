@@ -125,7 +125,8 @@ object ExportRecipe {
 					.dropWhile { !it.startsWith("Cost") }
 					.dropWhile { it == "Cost" }
 					.takeWhile { it != "Click to trade!" }
-					.takeWhile { it != "Stock" }
+					.takeWhile { it != "Stock"}
+					.takeWhile { it != "Mayor's Stock"}
 					.takeWhile { !it.startsWith("Annual Stock Year ") }
 					.filter { !it.isBlank() }
 					.map { it.removePrefix("Cost: ") }
