@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec
 import io.github.moulberry.repo.data.NEUIngredient
 import io.github.moulberry.repo.data.NEUItem
 import io.github.moulberry.repo.data.Rarity
+import moe.nea.firmament.util.skyblock.petIdIndex
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatterBuilder
@@ -128,7 +129,7 @@ data class HypixelPetInfo(
 	val active: Boolean? = false,
 	val heldItem: String? = null,
 ) {
-	val skyblockId get() = SkyblockId("${type.uppercase()};${tier.ordinal}") // TODO: is this ordinal set up correctly?
+	val skyblockId get() = SkyblockId("${type.uppercase()};${tier.petIdIndex}")
 	val level get() = ExpLadders.getExpLadder(type, tier).getPetLevel(exp)
 }
 

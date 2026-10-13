@@ -54,6 +54,12 @@ enum class Rarity(vararg altNames: String) {
 	val text: Component get() = Component.literal(name).setStyle(Style.EMPTY.withColor(colourMap[this]))
 	val neuRepoRarity: RepoRarity? = RepoRarity.entries.find { it.name == name }
 
+	/**
+	 * Index used as the `;N` suffix of pet ids in the NEU repo. Differs from [ordinal] because
+	 * the repo has no SUPREME slot. -1 if this rarity has no pet id index.
+	 */
+	val petIdIndex: Int get() = petIdOrder.indexOf(this)
+
 	companion object {
 		// TODO: inline those formattings as fields
 		val colourMap = mapOf(
@@ -71,6 +77,11 @@ enum class Rarity(vararg altNames: String) {
 		)
 		val byName = entries.flatMap { en -> en.names.map { it to en } }.toMap()
 		val fromNeuRepo = entries.associateBy { it.neuRepoRarity }
+
+		/** Order of rarities as numbered in NEU repo pet ids (`PHOENIX;7` = SPECIAL, `PHOENIX;8` = VERY_SPECIAL). */
+		val petIdOrder = listOf(COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, DIVINE, SPECIAL, VERY_SPECIAL)
+
+		fun fromPetIdIndex(index: Int): Rarity? = petIdOrder.getOrNull(index)
 
 		fun fromNeuRepo(repo: RepoRarity): Rarity? {
 			return fromNeuRepo[repo]
@@ -99,3 +110,7 @@ enum class Rarity(vararg altNames: String) {
 
 	}
 }
+
+/** Pet id index (`;N` suffix) of a NEU repo parser rarity. Falls back to the enum ordinal for unmapped rarities. */
+val RepoRarity.petIdIndex: Int
+	get() = Rarity.fromNeuRepo(this)?.petIdIndex?.takeIf { it >= 0 } ?: ordinal

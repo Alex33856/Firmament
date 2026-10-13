@@ -4,7 +4,6 @@ import io.github.moulberry.repo.NEURepository
 import io.github.moulberry.repo.NEURepositoryException
 import io.github.moulberry.repo.data.NEUItem
 import io.github.moulberry.repo.data.NEURecipe
-import io.github.moulberry.repo.data.Rarity
 import java.nio.file.Path
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +23,7 @@ import moe.nea.firmament.util.SkyblockId
 import moe.nea.firmament.util.TestUtil
 import moe.nea.firmament.util.data.Config
 import moe.nea.firmament.util.data.ManagedConfig
+import moe.nea.firmament.util.skyblock.Rarity
 import moe.nea.firmament.util.tr
 
 object RepoManager {
@@ -204,9 +204,9 @@ object RepoManager {
 			return null
 		}
 		val intIndex = rarityIndex.toInt()
-		if (intIndex !in Rarity.entries.indices) return null
+		val rarity = Rarity.fromPetIdIndex(intIndex)?.neuRepoRarity ?: return null
 		if (petId !in neuRepo.constants.petNumbers) return null
-		return PetData(Rarity.entries[intIndex], petId, 0.0, true)
+		return PetData(rarity, petId, 0.0, true)
 	}
 
 	fun getRepoRef(): String {

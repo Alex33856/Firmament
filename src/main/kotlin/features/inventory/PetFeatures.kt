@@ -386,7 +386,7 @@ object PetParser {
 		val totalExp = totalExpBeforeLevel + currentExp
 		val maxLevel = RepoManager.neuRepo.constants.petLevelingData.petLevelingBehaviourOverrides[petId]?.maxLevel ?: 100
 		val expForMax = expLadder.getPetExpForLevel(maxLevel).toDouble()
-		val petItemStack = lazy { RepoManager.neuRepo.items.items[petId + ";" + petRarity.ordinal].asItemStack() }
+		val petItemStack = lazy { RepoManager.neuRepo.items.items[petId + ";" + (petRarity.petIdIndex.takeIf { it >= 0 } ?: petRarity.ordinal)].asItemStack() }
 
 		return ParsedPet(
 			name,
@@ -482,7 +482,7 @@ object PetParser {
 		val totalExp = totalExpBeforeLevel + currentExp
 		val maxLevel = RepoManager.neuRepo.constants.petLevelingData.petLevelingBehaviourOverrides[petId]?.maxLevel ?: 100
 		val expForMax = expLadder.getPetExpForLevel(maxLevel).toDouble()
-		val petItemStack = lazy { RepoManager.neuRepo.items.items[petId + ";" + petRarity.ordinal].asItemStack() }
+		val petItemStack = lazy { RepoManager.neuRepo.items.items[petId + ";" + (petRarity.petIdIndex.takeIf { it >= 0 } ?: petRarity.ordinal)].asItemStack() }
 
 
 		var petItem = "Unknown"
