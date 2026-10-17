@@ -67,6 +67,10 @@ object PowerUserTools {
 		val exportEnchantmentData by keyBindingWithDefaultUnbound("export-enchantment-data")
 		val exportNpcLocation by keyBindingWithDefaultUnbound("export-npc-location")
 		val highlightNonOverlayItems by toggle("highlight-non-overlay") { false }
+		val highlightCustomItems by toggle("highlight-custom-items") { false }
+		val highlightLoreMismatch by toggle("highlight-lore-mismatch") { false }
+		val blacklistLoreMismatch by keyBindingWithDefaultUnbound("blacklist-lore-mismatch")
+		val debugLoreMismatch by toggle("debug-lore-mismatch") { false }
 		val dontHighlightSemicolonItems by toggle("dont-highlight-semicolon-items") { false }
 		val showSlotNumbers by keyBindingWithDefaultUnbound("slot-numbers")
 		val autoCopyAnimatedSkins by toggle("copy-animated-skins") { false }
