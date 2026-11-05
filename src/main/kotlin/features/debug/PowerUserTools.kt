@@ -61,6 +61,7 @@ object PowerUserTools {
 		val copySkullTexture by keyBindingWithDefaultUnbound("copy-skull-texture")
 		val copyEntityData by keyBindingWithDefaultUnbound("entity-data")
 		val copyItemStack by keyBindingWithDefaultUnbound("copy-item-stack")
+		val copyContainerStacks by keyBindingWithDefaultUnbound("copy-container-stacks")
 		val copyTitle by keyBindingWithDefaultUnbound("copy-title")
 		val exportItemStackToRepo by keyBindingWithDefaultUnbound("export-item-stack")
 		val exportUIRecipes by keyBindingWithDefaultUnbound("export-recipe")

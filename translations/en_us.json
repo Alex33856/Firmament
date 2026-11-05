@@ -302,6 +302,8 @@
 	"firmament.config.power-user.copy-item-id.description": "Press this button to copy the NEU repo SkyBlock id. This is not the raw id, but instead contains some extra transformations for things like runes, pets and enchant books.",
 	"firmament.config.power-user.copy-item-stack": "Copy ItemStack",
 	"firmament.config.power-user.copy-item-stack.description": "Copy the entire item stack metadata. This can be used in tests to recreate the item in code.",
+	"firmament.config.power-user.copy-container-stacks": "Copy Container ItemStacks",
+	"firmament.config.power-user.copy-container-stacks.description": "Copies all items of the open container as item stack data, with a Slot tag on each. Empty slots and menu filler (hidden tooltip) are skipped.",
 	"firmament.config.power-user.copy-lore": "Copy Name + Lore",
 	"firmament.config.power-user.copy-lore.description": "Copy the items name and lore as json encoded text",
 	"firmament.config.power-user.copy-nbt-data": "Copy ExtraAttributes data",
