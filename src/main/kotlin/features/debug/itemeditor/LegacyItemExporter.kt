@@ -81,7 +81,21 @@ class LegacyItemExporter private constructor(var itemStack: MutableItemTemplate)
 		itemStack.remove(DataComponents.CUSTOM_NAME)
 	}
 
+	/**
+	 * Fire sale listings are named `UPCOMING SALE` and start their lore with `Fire Sale`, a blank line and the real
+	 * item name (e.g. `Lagoon Spectre Wither Goggles Skin`). Use that line as the name and drop it together with
+	 * everything above it, so the lore starts with `Combinable in Anvil` like the regular skin item.
+	 */
+	private fun unwrapFireSale() {
+		if (lore.firstOrNull()?.unformattedString?.trim() != "Fire Sale") return
+		val rest = lore.drop(1).dropWhile { it.unformattedString.isBlank() }
+		val skinName = rest.firstOrNull() ?: return
+		name = skinName
+		lore = rest.drop(1)
+	}
+
 	fun trimLore() {
+		unwrapFireSale()
 		val rarityIdx = lore.indexOfLast {
 			val firstWordInLine = it.unformattedString.words().filter { it.length > 2 }.firstOrNull()
 			firstWordInLine?.let(Rarity::fromString) != null
