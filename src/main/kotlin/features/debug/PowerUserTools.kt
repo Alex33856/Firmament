@@ -84,6 +84,8 @@ object PowerUserTools {
 		}
 	var lastCopiedStackViewTime = 0
 
+	var customHighlightItems: MutableList<String> = mutableListOf()
+
 	@Subscribe
 	fun resetLastCopiedStack(event: TickEvent) {
 		if (lastCopiedStackViewTime-- < 0) lastCopiedStack = null
