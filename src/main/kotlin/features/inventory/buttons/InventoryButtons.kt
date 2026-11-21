@@ -20,6 +20,7 @@ import moe.nea.firmament.util.data.Config
 import moe.nea.firmament.util.data.DataHolder
 import moe.nea.firmament.util.data.ManagedConfig
 import moe.nea.firmament.util.gold
+import moe.nea.firmament.util.unformattedString
 
 object InventoryButtons {
 
@@ -40,8 +41,43 @@ object InventoryButtons {
 		var buttons: MutableList<InventoryButton> = mutableListOf()
 	)
 
+	/** Titles of the Spirit Leap menu (Spirit Leap / Infinileap) and the Ghost's teleport menu in dungeons. */
+	private val spiritLeapTitles = setOf("Spirit Leap", "Teleport to Player")
+
+	/**
+	 * Titles of the storage menus. Matched by title only (not by screen class), because storage overlays of other
+	 * mods replace the screen with their own `AbstractContainerScreen` but keep the original title.
+	 */
+	private val storageTitle = Regex(
+		"^(?:Storage|Rift Storage \\(\\d+/\\d+\\)|Farming Toolkit|Hunting Toolkit)$" +
+			"|Ender Chest.*\\(\\d+/\\d+\\)" +
+			"|Backpack.*\\(Slot #\\d+\\)"
+	)
+
+	/** Titles of the F7/M7 terminals (same titles Odin matches in `TerminalTypes`). */
+	private val terminalTitle = Regex(
+		"^(?:Correct all the panes!" +
+			"|Change all to same color!" +
+			"|Click in order!" +
+			"|What starts with: '\\w'\\?" +
+			"|Select all the [\\w ]+ items!" +
+			"|Click the button on time!)$"
+	)
+
+	/**
+	 * Menus in which the buttons would be in the way: Spirit Leap, the storage menus (overview, ender chest,
+	 * backpacks, rift storage, toolkits) and the F7/M7 terminals.
+	 */
+	private fun isButtonFreeMenu(screen: AbstractContainerScreen<*>): Boolean {
+		val title = screen.title.unformattedString
+		if (title in spiritLeapTitles) return true
+		if (terminalTitle.matches(title)) return true
+		return storageTitle.containsMatchIn(title)
+	}
+
 	fun getValidButtons(screen: AbstractContainerScreen<*>): Sequence<InventoryButton> {
 		if (TConfig.onlyInv && screen !is InventoryScreen) return emptySequence()
+		if (isButtonFreeMenu(screen)) return emptySequence()
 		if (FirmamentAPIImpl.extensions.any { it.shouldHideInventoryButtons(screen) }) {
 			return emptySequence()
 		}
