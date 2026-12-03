@@ -500,6 +500,8 @@
 	"firmament.config.waypoints.temp-waypoint-duration.description": "Display waypoints sent by other players using /firm sendcoords in the world.",
 	"firmament.debug.skyblockid": "SkyBlock ID: %s",
 	"firmament.debug.skyblockid.copy": "Click to copy SkyBlock ID",
+	"firmament.dev.allnpcs.disabled": "All NPCs display disabled",
+	"firmament.dev.allnpcs.enabled": "All NPCs display enabled",
 	"firmament.dev.resourcerebuild.done": "Gradle resource rebuild done in %s",
 	"firmament.dev.resourcerebuild.start": "Invoking gradle resource rebuild (./gradlew :processResources)",
 	"firmament.download": "Click here to download %s",
