@@ -17,8 +17,8 @@ object FirmamentKeyboardState {
 	@Synchronized
 	fun maintainState(keyInput: KeyEvent, action: Int) {
 		when (action) {
-			InputConstants.PRESS -> pressedScancodes.set(keyInput.keycode)
-			InputConstants.RELEASE -> pressedScancodes.clear(keyInput.keycode)
+			InputConstants.PRESS -> pressedScancodes.set(keyInput.key())
+			InputConstants.RELEASE -> pressedScancodes.clear(keyInput.key())
 		}
 	}
 }

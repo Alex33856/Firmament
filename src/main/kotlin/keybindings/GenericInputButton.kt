@@ -18,6 +18,7 @@ import net.minecraft.client.input.KeyEvent
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.MacosUtil
 import org.lwjgl.sdl.SDLKeyboard
+import org.lwjgl.sdl.SDLMouse
 import net.minecraft.network.chat.Component
 import moe.nea.firmament.util.mc.InitLevel
 
@@ -66,7 +67,9 @@ sealed interface GenericInputButton {
 		fun escape() = ofScanCode(InputConstants.KEY_ESCAPE)
 		fun ofKeyCode(keyCode: Int): GenericInputButton = KeyCodeButton(keyCode)
 		fun ofScanCode(scanCode: Int): GenericInputButton = ScanCodeButton(scanCode)
-		fun ofScanCodeFromKeyCode(keyCode: Int): GenericInputButton = ScanCodeButton(SDLKeyboard.nSDL_GetScancodeFromKey(keyCode, 0))
+		fun ofScanCodeFromKeyCode(keyCode: Int): GenericInputButton =
+			ScanCodeButton(SDLKeyboard.nSDL_GetScancodeFromKey(keyCode, 0))
+
 		fun unbound(): GenericInputButton = Unbound
 		fun mouse(mouseButton: Int): GenericInputButton = MouseButton(mouseButton)
 		fun ofKeyAndScan(keyCode: Int, scanCode: Int): GenericInputButton {
@@ -96,7 +99,7 @@ sealed interface GenericInputButton {
 		}
 
 		override fun isPressed(): Boolean {
-			return InputConstants.isKeyDown(mouseButton)
+			return mouseButton >= 1 && (SDLMouse.nSDL_GetMouseState(0L, 0L) and (1 shl (mouseButton - 1))) != 0
 		}
 	}
 
@@ -193,6 +196,7 @@ sealed interface GenericInputAction {
 
 		@JvmStatic
 		fun of(input: net.minecraft.client.input.MouseButtonInfo): GenericInputAction = mouse(input.button)
+
 		@JvmStatic
 		fun of(input: KeyEvent): GenericInputAction = key(input.keycode(), input.key())
 
@@ -213,8 +217,8 @@ data class InputModifiers(
 					|| InputConstants.isKeyDown(InputConstants.KEY_RGUI)
 			} else InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
 				|| InputConstants.isKeyDown(InputConstants.KEY_RCONTROL)
-			val shift = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT
-			)
+			val shift = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+				|| InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)
 			val alt = InputConstants.isKeyDown(InputConstants.KEY_LALT)
 				|| InputConstants.isKeyDown(InputConstants.KEY_RALT)
 			val `super` = InputConstants.isKeyDown(InputConstants.KEY_LGUI)
@@ -234,7 +238,7 @@ data class InputModifiers(
 		} else {
 			listOf(InputConstants.KEY_LCONTROL, InputConstants.KEY_RCONTROL)
 		}
-		val shiftKeys = listOf(InputConstants.KEY_LSHIFT, InputConstants.KEY_LSHIFT)
+		val shiftKeys = listOf(InputConstants.KEY_LSHIFT, InputConstants.KEY_RSHIFT)
 		val altKeys = listOf(InputConstants.KEY_LALT, InputConstants.KEY_RALT)
 
 		fun of(
@@ -269,10 +273,15 @@ data class InputModifiers(
 		}
 
 		@JvmStatic
-		fun of(modifiers: Int) = InputModifiers(modifiers)
+		fun of(modifiers: Int) = of(
+			ctrl = modifiers and InputConstants.MOD_CONTROL != 0,
+			shift = modifiers and InputConstants.MOD_SHIFT != 0,
+			alt = modifiers and InputConstants.MOD_ALT != 0,
+			`super` = modifiers and InputConstants.MOD_SUPER != 0,
+		)
 
 		@JvmStatic
-		fun of(input: InputWithModifiers) = InputModifiers(input.modifiers())
+		fun of(input: InputWithModifiers) = of(input.modifiers())
 
 		fun none(): InputModifiers {
 			return InputModifiers(0)

@@ -54,4 +54,12 @@ public class FirmKeybindsInVanillaControlsPatch {
         ci.cancel();
     }
 
+    @Inject(method = "updateChangeButtonMessage", at = @At("HEAD"), cancellable = true)
+    public void onUpdateChangeButtonMessage(CallbackInfo ci) {
+        var config = FirmamentKeyBindings.INSTANCE.getKeyBindings().get(key);
+        if (config == null) return;
+        changeButton.setMessage(Component.translatable("firmament.keybinding.external", config.getValue().format()));
+        ci.cancel();
+    }
+
 }

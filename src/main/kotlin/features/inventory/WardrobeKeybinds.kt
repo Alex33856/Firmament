@@ -14,7 +14,7 @@ object WardrobeKeybinds {
 	@Config
 	object TConfig : ManagedConfig("wardrobe-keybinds", Category.INVENTORY) {
 		val wardrobeKeybinds by toggle("wardrobe-keybinds") { false }
-		val changePageKeybind by keyBinding("change-page") { InputConstants.KEY_NUMPADENTER }
+		val changePageKeybind by keyBinding("change-page") { InputConstants.KEY_RETURN }
 		val nextPage by keyBinding("next-page") { InputConstants.KEY_D }
 		val previousPage by keyBinding("previous-page") { InputConstants.KEY_A }
 		val slotKeybinds = (1..9).map {
