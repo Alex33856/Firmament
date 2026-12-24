@@ -1,9 +1,19 @@
 package moe.nea.firmament.features.debug.itemeditor
 
+import io.github.notenoughupdates.moulconfig.gui.GuiContext
+import io.github.notenoughupdates.moulconfig.gui.component.CenterComponent
+import io.github.notenoughupdates.moulconfig.gui.component.ColumnComponent
+import io.github.notenoughupdates.moulconfig.gui.component.PanelComponent
+import io.github.notenoughupdates.moulconfig.gui.component.TextComponent
+import io.github.notenoughupdates.moulconfig.gui.component.TextFieldComponent
+import io.github.notenoughupdates.moulconfig.observer.GetSetter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.coroutines.resume
+import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.world.entity.decoration.ArmorStand
 import moe.nea.firmament.Firmament
@@ -11,12 +21,14 @@ import moe.nea.firmament.annotations.Subscribe
 import moe.nea.firmament.events.HandledScreenKeyPressedEvent
 import moe.nea.firmament.events.WorldKeyboardEvent
 import moe.nea.firmament.features.debug.PowerUserTools
+import moe.nea.firmament.gui.FirmButtonComponent
 import moe.nea.firmament.repo.ItemNameLookup
 import moe.nea.firmament.util.MC
+import moe.nea.firmament.util.MoulConfigUtils
 import moe.nea.firmament.util.SBData
 import moe.nea.firmament.util.SHORT_NUMBER_FORMAT
+import moe.nea.firmament.util.ScreenUtil
 import moe.nea.firmament.util.SkyblockId
-import moe.nea.firmament.util.async.waitForTextInput
 import moe.nea.firmament.util.ifDropLast
 import moe.nea.firmament.util.mc.ScreenUtil.getSlotByIndex
 import moe.nea.firmament.util.mc.accessor
@@ -64,9 +76,9 @@ object ExportRecipe {
 				{ !it.name.string.contains("CLICK") })
 				.firstOrNull()?.customName?.string
 				?: ""
-			val reply = waitForTextInput("$guessName (NPC)", "Export stub")
-			val id = generateName(reply)
-			ItemExporter.exportStub(id, "§9$reply", entity)
+			val (name, idString) = promptNpcExport("$guessName (NPC)") ?: return@launch
+			val id = SkyblockId(idString)
+			ItemExporter.exportStub(id, "§9$name", entity)
 			ItemExporter.modifyJson(id) {
 				val mutJson = it.toMutableMap()
 				mutJson["island"] = JsonPrimitive(SBData.skyblockLocation?.locrawMode ?: "unknown")
@@ -77,6 +89,49 @@ object ExportRecipe {
 			}
 		}
 	}
+
+	private suspend fun promptNpcExport(defaultName: String): Pair<String, String>? =
+		suspendCancellableCoroutine { cont ->
+			lateinit var screen: Screen
+			val idText = GetSetter.floating(generateName(defaultName).neuItem)
+			val nameBacking = GetSetter.floating(defaultName)
+			val nameText = object : GetSetter<String> {
+				override fun get(): String = nameBacking.get()
+				override fun set(newValue: String) {
+					nameBacking.set(newValue)
+					idText.set(generateName(newValue).neuItem)
+				}
+			}
+			val submit = {
+				if (MC.screen === screen)
+					MC.screen = null
+				if (cont.isActive)
+					cont.resume(nameText.get() to idText.get())
+			}
+			val cancel = {
+				if (MC.screen === screen)
+					MC.screen = null
+				if (cont.isActive)
+					cont.resume(null)
+			}
+			val gui = GuiContext(
+				CenterComponent(
+					PanelComponent(
+						ColumnComponent(
+							TextFieldComponent(nameText, 120),
+							TextFieldComponent(idText, 120),
+							FirmButtonComponent(TextComponent("Export stub"), action = submit)
+						)
+					)
+				)
+			)
+			screen = MoulConfigUtils.wrapScreen(gui, null, onClose = cancel)
+			ScreenUtil.setScreenLater(screen)
+			cont.invokeOnCancellation {
+				if (MC.screen === screen)
+					MC.screen = null
+			}
+		}
 
 	@Subscribe
 	fun onRecipeKeyBind(event: HandledScreenKeyPressedEvent) {
