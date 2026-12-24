@@ -152,7 +152,7 @@ object ItemExporter {
 						if (items == "clipboard") items = MC.keyboard.clipboard
 						if (!PowerUserTools.TConfig.highlightCustomItems)
 							MC.sendChat(Component.literal("Warning: Highlight Custom Items is disabled in the Config!"))
-						val ids = items.split(" ")
+						val ids = items.toList()
 						PowerUserTools.customHighlightItems.clear()
 						PowerUserTools.customHighlightItems.addAll(ids)
 						MC.sendChat(Component.literal("Loaded ${PowerUserTools.customHighlightItems.size} IDs to highlight."))
@@ -177,7 +177,7 @@ object ItemExporter {
 					thenExecute {
 						var items = get(itemId)
 						if (items == "clipboard") items = MC.keyboard.clipboard
-						for (itemId in items.split(" ").map { SkyblockId(it) }) {
+						for (itemId in items.toSkyblockIdList()) {
 							val neuItem = RepoManager.getNEUItem(itemId)
 							val realItem = neuItem.asItemStack()
 							val output = exportItem(realItem)
@@ -192,7 +192,7 @@ object ItemExporter {
 					thenExecute {
 						var items = get(itemid)
 						if (items == "clipboard") items = MC.keyboard.clipboard
-						for (itemid in items.split(" ").map { SkyblockId(it) }) {
+						for (itemid in items.toSkyblockIdList()) {
 							if (pathFor(itemid).notExists()) {
 								MC.sendChat(
 									tr(
@@ -201,13 +201,17 @@ object ItemExporter {
 									)
 								)
 							}
-							fixLoreNbtFor(itemid)
-							MC.sendChat(
-								tr(
-									"firmament.repo.export.relore",
-									"Updated lore / display name for $itemid"
+							runCatching {
+								fixLoreNbtFor(itemid)
+								MC.sendChat(
+									tr(
+										"firmament.repo.export.relore",
+										"Updated lore / display name for $itemid"
+									)
 								)
-							)
+							}.onFailure {
+								MC.sendChat(Component.translatable("firmament.repo.export.relore.fail"))
+							}
 						}
 					}
 				}
@@ -236,6 +240,11 @@ object ItemExporter {
 			}
 		}
 	}
+
+	fun String.toList(): List<String> = this.replace("\r", "").replace("\n", " ")
+		.split(" ").filterNot { it.isBlank() }.map { it.trim() }
+
+	fun String.toSkyblockIdList(): List<SkyblockId> = this.toList().map { SkyblockId(it) }
 
 	fun itemIdSuggester(ctx: CommandContext<DefaultSource>, builder: SuggestionsBuilder):
 		CompletableFuture<Suggestions> {
